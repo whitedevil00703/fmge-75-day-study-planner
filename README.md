@@ -14,7 +14,7 @@ A single-page, offline-friendly study planner for FMGE preparation. It runs enti
 - **Wrong-question notebook** — four mistake categories, notes and next actions.
 - **Daily log & focus timer** — study time, MCQ accuracy, history, Pomodoro/stopwatch/custom timer that survives reloads.
 - **Backup** — JSON export/import with validation and confirmation before replacing data.
-- **Accessible & responsive** — keyboard-navigable tabs, labelled fields, print-friendly layout, mobile breakpoints.
+- **Accessible & responsive** — keyboard-navigable tabs, slide-out section menu on phones with 44px targets, labelled fields, print-friendly layout, mobile breakpoints.
 
 ## Run locally
 

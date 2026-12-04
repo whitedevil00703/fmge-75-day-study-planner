@@ -13,10 +13,15 @@
 
 <header>
   <div class="top">
-    <div class="hero">
-      <div class="brand">YOUR PERSONAL EXAM COMMAND CENTRE</div>
-      <h1>FMGE 75-Day Study Planner</h1>
-      <p>One subject · One source · Daily MCQs · 8 Grand Tests · Focused revision</p>
+    <div class="top-left">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open sections menu" aria-controls="navDrawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="hero">
+        <div class="brand">YOUR PERSONAL EXAM COMMAND CENTRE</div>
+        <h1>FMGE 75-Day Study Planner</h1>
+        <p>One subject · One source · Daily MCQs · 8 Grand Tests · Focused revision</p>
+      </div>
     </div>
     <div class="head-actions">
       <button class="light" id="printBtn" type="button">Print planner</button>
@@ -27,16 +32,56 @@
   </div>
 </header>
 
+
+<div class="nav-backdrop" id="navBackdrop" hidden></div>
+
 <main>
+<aside class="nav-shell" id="navDrawer" tabindex="-1" aria-label="Sections menu">
+  <div class="drawer-head">
+    <div class="drawer-avatar" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.6-3.6 3.5-5.6 7.2-5.6s6.6 2 7.2 5.6"/></svg>
+    </div>
+    <div class="drawer-id">
+      <b>FMGE Planner</b>
+      <span id="drawerSub">Set your start date</span>
+    </div>
+    <button class="drawer-close" id="drawerClose" type="button" aria-label="Close sections menu">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
   <nav class="tabs" role="tablist" aria-label="Planner sections">
-    <button class="tab active" id="tab-dashboard" role="tab" aria-selected="true" aria-controls="dashboard" data-tab="dashboard" type="button">Dashboard</button>
-    <button class="tab" id="tab-subjects" role="tab" aria-selected="false" aria-controls="subjects" data-tab="subjects" type="button">19 Subjects</button>
-    <button class="tab" id="tab-schedule" role="tab" aria-selected="false" aria-controls="schedule" data-tab="schedule" type="button">75-Day Plan</button>
-    <button class="tab" id="tab-tests" role="tab" aria-selected="false" aria-controls="tests" data-tab="tests" type="button">Grand Tests</button>
-    <button class="tab" id="tab-mistakes" role="tab" aria-selected="false" aria-controls="mistakes" data-tab="mistakes" type="button">Wrong Questions</button>
-    <button class="tab" id="tab-daily" role="tab" aria-selected="false" aria-controls="daily" data-tab="daily" type="button">Daily Log &amp; Focus</button>
+    <button class="tab active" id="tab-dashboard" role="tab" aria-selected="true" aria-controls="dashboard" data-tab="dashboard" type="button">
+      <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></span>
+      <span class="nav-label">Dashboard</span>
+    </button>
+    <button class="tab" id="tab-subjects" role="tab" aria-selected="false" aria-controls="subjects" data-tab="subjects" type="button">
+      <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5V20.5"/><path d="M8 7.5h7M8 11h5"/></svg></span>
+      <span class="nav-label">19 Subjects</span>
+    </button>
+    <button class="tab" id="tab-schedule" role="tab" aria-selected="false" aria-controls="schedule" data-tab="schedule" type="button">
+      <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.4"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M7.5 14h3M13.5 14h3M7.5 17.5h3"/></svg></span>
+      <span class="nav-label">75-Day Plan</span>
+    </button>
+    <button class="tab" id="tab-tests" role="tab" aria-selected="false" aria-controls="tests" data-tab="tests" type="button">
+      <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.5H6.5A1.5 1.5 0 0 0 5 6v13.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H16"/><rect x="8" y="2.8" width="8" height="3.4" rx="1.2"/><path d="M8.6 13l2.2 2.2 4.4-4.4"/></svg></span>
+      <span class="nav-label">Grand Tests</span>
+    </button>
+    <button class="tab" id="tab-mistakes" role="tab" aria-selected="false" aria-controls="mistakes" data-tab="mistakes" type="button">
+      <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9 16H3z"/><path d="M12 9.5v4.2"/><circle cx="12" cy="16.6" r=".9" fill="currentColor" stroke="none"/></svg></span>
+      <span class="nav-label">Wrong Questions</span>
+    </button>
+    <button class="tab" id="tab-daily" role="tab" aria-selected="false" aria-controls="daily" data-tab="daily" type="button">
+      <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+      <span class="nav-label">Daily Log &amp; Focus</span>
+    </button>
   </nav>
 
+  <div class="drawer-foot">
+    <span class="drawer-wordmark">FMGE PLANNER</span>
+    <span class="drawer-version">Saved on this device</span>
+  </div>
+</aside>
   <section id="dashboard" class="panel active" role="tabpanel" aria-labelledby="tab-dashboard">
     <div class="hero-card">
       <div class="hero-main">

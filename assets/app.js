@@ -450,6 +450,22 @@ function renderHero() {
   $("heroFocus").textContent = focus;
   $("heroCountdown").textContent = countdown;
   $("heroTarget").textContent = "Target " + data.settings.score + "+ / 300";
+
+  const subEl = $("drawerSub");
+  if (subEl) {
+    let sub = "Set your start date";
+    if (start && day !== null) {
+      if (day >= 1 && day <= 75) sub = "Day " + day + " of 75";
+      else if (day > 75) sub = "75-day plan complete";
+      else sub = "Starts in " + (1 - day) + " day" + (1 - day === 1 ? "" : "s");
+
+      const examDays = exam ? daysBetween(today(), exam) : null;
+      if (examDays !== null && examDays >= 0) {
+        sub += " · " + (examDays === 0 ? "exam today" : examDays + " day" + (examDays === 1 ? "" : "s") + " to exam");
+      }
+    }
+    subEl.textContent = sub;
+  }
 }
 
 function nextGT() {
@@ -1312,6 +1328,54 @@ function restoreTab() {
   activateTab(saved || "dashboard", false);
 }
 
+/* ------------------------------ drawer ----------------------------- */
+
+const mobileNav = window.matchMedia("(max-width: 760px)");
+let drawerOpen = false;
+
+function drawerFocusables() {
+  return Array.from($("navDrawer").querySelectorAll("button")).filter(el => !el.disabled);
+}
+
+function openDrawer() {
+  if (!mobileNav.matches) return;
+  const shell = $("navDrawer");
+  const backdrop = $("navBackdrop");
+  drawerOpen = true;
+  shell.classList.add("open");
+  shell.removeAttribute("inert");
+  backdrop.hidden = false;
+  requestAnimationFrame(() => backdrop.classList.add("open"));
+  document.body.classList.add("drawer-open");
+  $("menuBtn").setAttribute("aria-expanded", "true");
+  requestAnimationFrame(() => shell.focus());
+}
+
+function closeDrawer(restoreFocus) {
+  const shell = $("navDrawer");
+  const backdrop = $("navBackdrop");
+  const wasOpen = drawerOpen;
+  drawerOpen = false;
+
+  shell.classList.remove("open");
+  backdrop.classList.remove("open");
+  if (window.setTimeout) {
+    setTimeout(() => { if (!drawerOpen) backdrop.hidden = true; }, 240);
+  }
+  document.body.classList.remove("drawer-open");
+  $("menuBtn").setAttribute("aria-expanded", "false");
+
+  if (mobileNav.matches) shell.setAttribute("inert", "");
+  else shell.removeAttribute("inert");
+
+  if (wasOpen && restoreFocus) $("menuBtn").focus();
+}
+
+function syncNavMode() {
+  if (!mobileNav.matches) closeDrawer(false);
+  else if (!drawerOpen) $("navDrawer").setAttribute("inert", "");
+}
+
 /* ----------------------------- wiring ------------------------------ */
 
 function setupSelects() {
@@ -1360,12 +1424,15 @@ function bindEvents() {
   const tabs = Array.from(document.querySelectorAll(".tab"));
 
   tabs.forEach(tab => {
-    tab.addEventListener("click", () => activateTab(tab.dataset.tab, false));
+    tab.addEventListener("click", () => {
+      activateTab(tab.dataset.tab, false);
+      if (drawerOpen) closeDrawer(true);
+    });
     tab.addEventListener("keydown", event => {
       const index = tabs.indexOf(tab);
       let next = null;
-      if (event.key === "ArrowRight") next = tabs[(index + 1) % tabs.length];
-      else if (event.key === "ArrowLeft") next = tabs[(index - 1 + tabs.length) % tabs.length];
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") next = tabs[(index + 1) % tabs.length];
+      else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = tabs[(index - 1 + tabs.length) % tabs.length];
       else if (event.key === "Home") next = tabs[0];
       else if (event.key === "End") next = tabs[tabs.length - 1];
       if (next) {
@@ -1374,6 +1441,29 @@ function bindEvents() {
       }
     });
   });
+
+  $("menuBtn").addEventListener("click", () => drawerOpen ? closeDrawer(true) : openDrawer());
+  $("drawerClose").addEventListener("click", () => closeDrawer(true));
+  $("navBackdrop").addEventListener("click", () => closeDrawer(true));
+  $("navDrawer").addEventListener("keydown", event => {
+    if (!drawerOpen || event.key !== "Tab") return;
+    const items = drawerFocusables();
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || active === $("navDrawer"))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && drawerOpen) closeDrawer(true);
+  });
+  if (mobileNav.addEventListener) mobileNav.addEventListener("change", syncNavMode);
 
   $("printBtn").addEventListener("click", () => window.print());
   $("exportBtn").addEventListener("click", exportData);
@@ -1463,6 +1553,7 @@ function init() {
   renderSettings();
   renderAll();
   initTimer();
+  syncNavMode();
   restoreTab();
   if (!data.settings.start) $("planDetails").open = true;
   $("logDate").value = today();
